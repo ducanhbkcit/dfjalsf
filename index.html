@@ -1,0 +1,459 @@
+<!-- 
+    ===================================================================
+    BỘ CÔNG CỤ SINH PROMPT TỐI ƯU TỰ ĐỘNG (DUAL INPUT) CHO NOTEBOOKLM
+    GIAO DIỆN CHUYÊN NGHIỆP, SANG TRỌNG (TRẮNG + XANH DƯƠNG)
+    ===================================================================
+-->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bộ Công Cụ Tác Nghiệp Pháp Lý</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter for Professional look -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        /* ------------------------------------------------------------- */
+        /* CẬP NHẬT: BACKGROUND SANG TRỌNG (TRẮNG + XANH XÁM NHẸ) */
+        /* ------------------------------------------------------------- */
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #1f2937; 
+            min-height: 100vh;
+            overflow-y: auto; 
+            scroll-behavior: smooth;
+            /* Nền sang trọng: Xanh Xám Nhạt Tinh Tế */
+            background-color: #f5f7fa; 
+            background-image: linear-gradient(to bottom, #f5f7fa 0%, #ffffff 20%); 
+            background-attachment: fixed;
+        }
+
+        /* BANNER - Thiết kế mềm mại, TỰ ĐỘNG ĐỔI MÀU (Multi-Color Gradient) */
+        .header-soft-glow {
+            animation: color-shift 20s ease infinite;
+            background: linear-gradient(135deg, #1D4ED8, #7C3AED, #DB2777, #06B6D4); /* Xanh -> Tím -> Hồng -> Cyan */
+            background-size: 400% 400%;
+            padding: 2.5rem 0;
+            box-shadow: 0 8px 20px rgba(29, 78, 216, 0.4);
+        }
+
+        @keyframes color-shift {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 50% 50%; }
+            50% { background-position: 100% 50%; }
+            75% { background-position: 50% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .title-soft-glow {
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.9);
+        }
+
+        /* CARD STYLE - Hiệu ứng chuyên nghiệp, nổi bật */
+        .custom-card {
+            background-color: #ffffff; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease-in-out;
+            border: 1px solid #e5e7eb;
+        }
+        .custom-card:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* TTHC BUTTONS - Xanh Dương Sang Trọng, Đảm bảo xuống dòng */
+        .tthc-button {
+            font-size: 1.1rem; /* Tăng 1.5 lần */
+            height: 80px; /* Chiều cao gấp đôi */
+            padding: 0.5rem 0.5rem; 
+            background-color: #f8fafc; /* Nền trắng xanh nhẹ */
+            color: #1f2937; 
+            border: 1px solid #d1d5db;
+            transition: all 0.2s;
+            text-align: center; 
+            line-height: 1.3; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            /* Đảm bảo tự động xuống dòng cho nội dung dài */
+            word-break: break-word; 
+            white-space: normal;
+            font-weight: 500;
+        }
+        .tthc-button:hover {
+            background-color: #e0f2fe; /* Light Blue hover */
+            border-color: #93c5fd;
+        }
+        .tthc-button.selected {
+            background-color: #1D4ED8; /* Deep Blue */
+            color: white;
+            border-color: #1D4ED8; 
+            font-weight: 700; /* Chữ in đậm */
+            box-shadow: 0 4px 10px rgba(29, 78, 216, 0.6);
+        }
+        
+        /* Nút XÂY DỰNG CÂU LỆNH - Tông màu Deep Blue */
+        .execute-button {
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 15px rgba(29, 78, 216, 0.5); 
+            background-color: #1D4ED8;
+            color: white; 
+        }
+        .execute-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(29, 78, 216, 0.8);
+            background-color: #3B82F6;
+        }
+        .execute-button:active {
+            transform: translateY(0);
+            background-color: #1E40AF;
+        }
+        .execute-button.clicked {
+            background-color: #93c5fd; /* Màu đổi khi ấn */
+            color: #1f2937;
+        }
+
+        /* Spinner Loading */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-left-color: #fff;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Font và màu sắc cho Prompt */
+        #generated-prompt-output {
+            background-color: #f9fafb; 
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            border: 1px dashed #9ca3af;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+
+    <!-- BANNER TOP MỀM MẠI, UYỂN CHUYỂN, ĐỔI MÀU TỰ ĐỘNG -->
+    <header class="header-soft-glow rounded-xl mb-12 text-center">
+        <h1 class="text-4xl font-extrabold title-soft-glow text-white tracking-wider">
+            BỘ CÔNG CỤ TÁC NGHIỆP TTHC ĐẤT ĐAI CẤP XÃ
+        </h1>
+        <p class="text-sm mt-2 text-white/90">
+            Nội dung được xây dựng dựa trên cấu trúc dữ liệu và Hệ thống AI Suy luận Pháp lý của Đức Anh
+        </p>
+    </header>
+
+    <!-- CONTAINER CHÍNH -->
+    <div class="max-w-7xl mx-auto space-y-10">
+
+        <!-- KHUNG NHẬP LIỆU CHÍNH (DUAL INPUT) -->
+        <div class="custom-card p-8 rounded-xl">
+            
+            <!-- BƯỚC 1: CHỌN TTHC (CĂN GIỮA) -->
+            <h2 class="text-2xl font-bold mb-5 text-center text-gray-700">
+                Bước 1: Chọn Thủ tục Hành chính
+            </h2>
+
+            <div id="tthc-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                <!-- Dữ liệu TTHC được chèn bằng JS -->
+            </div>
+
+            <!-- BƯỚC 2: NHẬP YÊU CẦU CÔNG VIỆC -->
+            <div class="mt-8 border-t border-gray-200 pt-8">
+                <h2 class="text-2xl font-bold mb-4 text-center text-gray-700">
+                    Bước 2: Nhập Yêu cầu Công việc Cụ thể
+                </h2>
+                
+                <!-- Ô nhập liệu đã được tăng chiều ngang (w-full) và giảm chiều cao (rows=2) -->
+                <textarea id="user-query-input" rows="2" placeholder="NHẬP YÊU CẦU CÔNG VIỆC... (Ví dụ: Soạn Công văn về việc kiểm tra hiện trạng lấn chiếm đất công do hồ sơ thủ tục [Tên TTHC] bị thiếu.)"
+                          class="w-full p-4 text-base bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-500 resize-none shadow-inner"></textarea>
+                
+                <div class="mt-5 flex justify-center">
+                    <button id="execute-button" 
+                            class="execute-button text-white font-bold py-3 px-10 rounded-lg text-lg flex items-center justify-center disabled:opacity-50"
+                            onclick="this.classList.add('clicked'); setTimeout(() => this.classList.remove('clicked'), 1000);"
+                    >
+                        <span id="button-text">XÂY DỰNG CÂU LỆNH</span>
+                        <div id="loading-spinner" class="spinner ml-3 hidden"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- KHUNG KẾT QUẢ PROMPT TỐI ƯU (ĐỘNG) -->
+        <div class="custom-card p-8 rounded-xl">
+            <h2 class="text-2xl font-bold mb-5 text-center text-gray-700">
+                Câu lệnh được tối ưu hóa:
+                <span id="selected-tthc-name" class="text-blue-600 font-extrabold ml-2"></span>
+            </h2>
+            
+            <div id="result-container">
+                <!-- text-sm cho nội dung prompt -->
+                <div id="generated-prompt-output" class="text-gray-700 whitespace-pre-wrap text-sm max-h-[36rem] overflow-hidden shadow-inner">
+                    <!-- Nội dung Prompt tự động sinh ra sẽ được chèn vào đây -->
+                    <p class="text-center text-gray-500 italic">
+                        Vui lòng chọn TTHC và/hoặc nhập yêu cầu công việc, sau đó nhấn **XÂY DỰNG CÂU LỆNH**...
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MINI-CHECKLIST CUỐI TRANG -->
+    <div class="max-w-7xl mx-auto mt-12 pt-6 border-t border-gray-300">
+        <h3 class="text-xl font-bold text-red-600 mb-4">📌 Mini-checklist Tự kiểm tra Prompt</h3>
+        <ul class="space-y-3 text-sm text-gray-700 list-disc list-inside">
+            <li class="p-3 bg-white border border-gray-200 rounded-md shadow-sm flex items-start">
+                <span class="text-green-600 font-extrabold mr-2">✅</span> 
+                **Trích dẫn đủ Điều/Khoản/Điểm?** (Yêu cầu AI phải nêu rõ)
+            </li>
+            <li class="p-3 bg-white border border-gray-200 rounded-md shadow-sm flex items-start">
+                <span class="text-green-600 font-extrabold mr-2">✅</span> 
+                **Chuẩn thể thức NĐ30/2020?** (Yêu cầu AI áp dụng)
+            </li>
+            <li class="p-3 bg-white border border-gray-200 rounded-md shadow-sm flex items-start">
+                <span class="text-green-600 font-extrabold mr-2">✅</span> 
+                **Ưu tiên VB mới nhất (ghi rõ VB thay thế)?** (Cơ chế Suy luận Pháp lý đã tích hợp)
+            </li>
+            <li class="p-3 bg-white border border-gray-200 rounded-md shadow-sm flex items-start">
+                <span class="text-green-600 font-extrabold mr-2">✅</span> 
+                **Có checklist trích dẫn + tóm tắt pháp lý?** (Yêu cầu định dạng đầu ra)
+            </li>
+            <li class="p-3 bg-red-100 border border-red-300 rounded-md shadow-sm text-red-700 font-bold flex items-start">
+                <span class="text-red-700 font-extrabold mr-2">⚠️</span> 
+                **Đảm bảo dữ liệu an toàn thông tin mạng và Quy định về dữ liệu "Mật"?** (Kiểm tra lại nội dung trước khi dán vào AI)
+            </li>
+        </ul>
+        <p class="mt-8 text-sm text-gray-500 text-center">
+            Product by ducanh.bkcit<br>
+            0901951525
+        </p>
+    </div>
+
+
+    <script>
+        // Danh sách 15 Thủ tục Hành chính Cấp Xã/Thị trấn
+        const tthcList = [
+            "1.013949 - Giao đất, cho thuê đất, chuyển mục đích sử dụng đất",
+            "1.013952 - Điều chỉnh quyết định giao đất, cho thuê đất",
+            "1.013953 - Cấp Giấy chứng nhận cho người nhận chuyển nhượng",
+            "1.013954 - Gia hạn, điều chỉnh thời hạn sử dụng đất",
+            "1.013955 - Chuyển đổi quyền sử dụng đất nông nghiệp",
+            "1.013956 - Chuyển nhượng, cho thuê, thừa kế, tặng cho",
+            "1.013957 - Đính chính Giấy chứng nhận đã cấp",
+            "1.013958 - Thu hồi Giấy chứng nhận đã cấp (theo yêu cầu)",
+            "1.013959 - Đăng ký biến động do thay đổi thông tin",
+            "1.013960 - Cấp Giấy chứng nhận lần đầu",
+            "1.013961 - Tách thửa, hợp thửa đất",
+            "1.013962 - Đăng ký góp vốn bằng quyền sử dụng đất",
+            "1.012818 - Thu hồi Giấy chứng nhận đã cấp không đúng quy định và cấp lại",
+            "1.013967 - Giải quyết tranh chấp đất đai thuộc thẩm quyền cấp xã",
+            "1.013975 - Hòa giải tranh chấp đất đai tại UBND cấp xã",
+        ];
+
+        // 6 PROMPT CHỨC NĂNG CỐT LÕI (Sử dụng thẻ tiếng Việt)
+        const functionalPrompts = {
+            "Công văn": (yeuCau) => `
+# (VAI TRÒ): Tôi, Chuyên viên Phòng Kinh tế xã, đang soạn Công văn gấp.
+# (YÊU CẦU): Soạn Công văn [Trích yếu: ${yeuCau.trim()}] gửi [Đơn vị/Cấp có thẩm quyền]. Nội dung Công văn phải chứa thông tin được cung cấp trong yêu cầu và yêu cầu: [Tóm tắt sự việc]; [Ý kiến đề nghị]; [Căn cứ: Số-VB, Ngày, Điều/Khoản/Điểm].
+# (CÁC BƯỚC): 1. Phân tích yêu cầu và xác định căn cứ pháp lý liên quan. 2. Soạn nội dung theo cấu trúc hành chính. 3. Thêm bảng căn cứ pháp lý.
+# (MỤC TIÊU CUỐI CÙNG): Xuất Công văn chuẩn **Nghị định 30/2020/NĐ-CP** (về thể thức) + Bảng căn cứ chi tiết + **Checklist Pháp lý** để tôi rà soát.
+# (GIỚI HẠN & RÀNG BUỘC): ƯU TIÊN VĂN BẢN MỚI NHẤT. Nếu có mâu thuẫn, áp dụng Luật chuyên ngành (Luật Đất đai 2024); **Nghị định 151, 226/2025/NĐ-CP** và các văn bản quy phạm pháp luật hiện hành. Tuyệt đối KHÔNG sử dụng hoặc trích dẫn dữ liệu Mật.
+`,
+            "Tờ trình": (yeuCau) => `
+# (VAI TRÒ): Tôi, Chuyên viên Phòng Kinh tế xã, đang lập Tờ trình để trình cấp trên.
+# (YÊU CẦU): Soạn Tờ trình về [Nội dung: ${yeuCau.trim()}]. Trình [UBND cấp xã/huyện]. Tờ trình phải chứa thông tin được cung cấp trong yêu cầu và gồm các phần: Lý do; Căn cứ (Điều/Khoản/Điểm); Nội dung chi tiết; Kinh phí (nếu có); Đề xuất/Kiến nghị.
+# (CÁC BƯỚC): 1. Xác định thẩm quyền giải quyết. 2. Tra cứu căn cứ pháp lý mới nhất. 3. Xây dựng Tờ trình theo thể thức hành chính, tập trung vào tính thuyết phục.
+# (MỤC TIÊU CUỐI CÙNG): Xuất Tờ trình chuẩn **Nghị định 30/2020/NĐ-CP** + Checklist các điểm cần điền chi tiết.
+# (GIỚI HẠN & RÀNG BUỘC): ƯU TIÊN VĂN BẢN MỚI NHẤT. Nếu có mâu thuẫn, áp dụng Luật chuyên ngành (Luật Đất đai 2024); **Nghị định 151, 226/2025/NĐ-CP** và các văn bản quy phạm pháp luật hiện hành. Tuyệt đối KHÔNG sử dụng hoặc trích dẫn dữ liệu Mật.
+`,
+            "Báo cáo": (yeuCau) => `
+# (VAI TRÒ): Tôi, Chuyên viên Phòng Kinh tế xã, đang soạn Báo cáo định kỳ/đột xuất.
+# (YÊU CẦU): Soạn Báo cáo về [Tiến độ/Kinh tế-Xã hội]: ${yeuCau.trim()}. Nội dung Báo cáo phải phản ánh tình hình giải quyết công việc. Gồm: Tóm tắt, Số liệu (mock data nếu cần), Vướng mắc, Kiến nghị (giải pháp).
+# (CÁC BƯỚC): 1. Xác định các chỉ tiêu liên quan. 2. Trích đúng Điều/Khoản/Điểm từ VB mới nhất. 3. Đề xuất giải pháp.
+# (MỤC TIÊU CUỐI CÙNG): Xuất Báo cáo chuẩn thể thức hành chính, kèm theo **Bảng tổng hợp số liệu** và **Danh mục Vướng mắc/Kiến nghị** có trích dẫn pháp lý.
+# (GIỚI HẠN & RÀNG BUỘC): ƯU TIÊN VĂN BẢN MỚI NHẤT (Ví dụ: Luật Tổ chức chính quyền địa phương 72/2025/QH15, Nghị định 151/2025...). KHÔNG trích dẫn hoặc xử lý các dữ liệu Mật.
+`,
+            "Thư mời": (yeuCau) => `
+# (VAI TRÒ): Tôi, Chuyên viên Phòng Kinh tế xã, cần soạn Thư mời họp.
+# (YÊU CẦU): Soạn Thư mời họp về [Nội dung: ${yeuCau.trim()}]. Thư mời cần ghi rõ: Thời gian, Địa điểm, Thành phần (ví dụ: đại diện hộ dân A, Phòng TNMT huyện), Nội dung dự kiến (3–6 điểm).
+# (CÁC BƯỚC): 1. Xác định mục đích cuộc họp. 2. Trích dẫn pháp lý nếu cuộc họp liên quan đến chính sách đất đai (Điều/Khoản/Điểm). 3. Soạn Thư mời theo mẫu chuẩn.
+# (MỤC TIÊU CUỐI CÙNG): Xuất Thư mời họp hoàn chỉnh, có đầy đủ các yếu tố: Tiêu đề, Thời gian, Địa điểm, Thành phần, Nội dung.
+# (GIỚI HẠN & RÀNG BUỘC): Kiểm tra cẩn thận các trích dẫn pháp lý. Đảm bảo ngôn ngữ Thư mời là trang trọng, chuẩn mực hành chính.
+`,
+            "Biên bản": (yeuCau) => `
+# (VAI TRÒ): Tôi, Chuyên viên Phòng Kinh tế xã, cần lập Biên bản làm việc.
+# (YÊU CẦU): Soạn Biên bản làm việc tại [Địa điểm: UBND xã/Tổ dân phố...]. Nội dung: ${yeuCau.trim()}. Cần ghi rõ: Thành phần; Nội dung làm việc (từng mục); Kết luận & Kiến nghị.
+# (CÁC BƯỚC): 1. Xác định loại Biên bản (Hòa giải/Kiểm tra/Thẩm định). 2. Ghi lại các ý kiến, sự việc theo trình tự. 3. Đính kèm căn cứ pháp lý cho Kết luận.
+# (MỤC TIÊU CUỐI CÙNG): Xuất Biên bản làm việc chuẩn thể thức hành chính (có đủ Quốc hiệu, Tiêu ngữ, Thành phần, Nội dung, Kết luận).
+# (GIỚI HẠN & RÀNG BUỘC): Phải đính kèm căn cứ pháp lý cho Kết luận, đảm bảo tính khách quan và hợp pháp của quá trình làm việc.
+`,
+            "Rà soát pháp lý": (yeuCau) => `
+# (VAI TRÒ): Tôi, Chuyên viên Phòng Kinh tế xã, đang thực hiện rà soát pháp lý chuyên sâu.
+# (YÊU CẦU): Thực hiện Rà soát pháp lý cho [Tên Văn bản nháp/Yêu cầu: ${yeuCau.trim()}].
+# (CÁC BƯỚC): 1. Phân tích nội dung và đối chiếu từng điều khoản với Luật Đất đai 2024 và các Nghị định liên quan (151, 226/2025/NĐ-CP). 2. Kiểm tra tính hiệu lực của từng căn cứ pháp lý được trích dẫn. 3. Đề xuất hành động.
+# (MỤC TIÊU CUỐI CÙNG): Xuất: (A) **Bảng Kiểm Pháp Lý** (Số-VB, Ngày, Điều/Khoản/Điểm, Trạng thái hiệu lực). (B) **Đề xuất sửa đổi chi tiết** (chỉ rõ câu/đoạn cần sửa). (C) Nếu vượt thẩm quyền của xã/huyện → ghi rõ **“CHUYỂN PHÒNG PHÁP CHẾ”**.
+# (GIỚI HẠN & RÀNG BUỘC): Bắt buộc kiểm tra **An toàn Thông tin Mạng** và đảm bảo KHÔNG xử lý dữ liệu Mật. Ưu tiên VB mới nhất.
+`,
+        };
+
+        const tthcData = tthcList.map(item => {
+            const [maSo, tenThuTuc] = item.split(" - ");
+            return { maSo, tenThuTuc };
+        });
+
+        // ----------------------------------------------------------------------
+        // CÁC HÀM XỬ LÝ CHÍNH
+        // ----------------------------------------------------------------------
+
+        /**
+         * Render danh sách TTHC ra giao diện
+         */
+        function renderTthcList() {
+            const listContainer = document.getElementById('tthc-list');
+            listContainer.innerHTML = tthcData.map((item, index) => `
+                <button 
+                    data-tthc-name="${item.tenThuTuc}"
+                    class="tthc-button text-xs py-2 px-3 rounded-lg transition duration-150 ease-in-out border"
+                    onclick="selectTthc('${item.tenThuTuc.replace(/'/g, "\\'")}')"
+                >
+                    ${item.tenThuTuc}
+                </button>
+            `).join('');
+        }
+
+        let selectedTthc = "";
+
+        /**
+         * Xử lý khi chọn TTHC: Điền tên TTHC vào khung nhập liệu
+         */
+        function selectTthc(tthcName) {
+            selectedTthc = tthcName;
+            const inputElement = document.getElementById('user-query-input');
+            const currentContent = inputElement.value.trim();
+
+            // Cập nhật tên TTHC đang chọn (chỉ để hiển thị)
+            document.getElementById('selected-tthc-name').textContent = `TTHC: ${tthcName}`;
+
+            // Logic chèn tên TTHC vào khung nhập liệu
+            const tthcTag = `[TTHC: ${tthcName}]`;
+            
+            // 1. Kiểm tra và loại bỏ tag TTHC cũ nếu có
+            let cleanContent = currentContent.replace(/\[TTHC: .*?\]\s*[\n]*/g, '').trim();
+
+            // 2. Chèn tag TTHC mới vào đầu nội dung
+            inputElement.value = `${tthcTag}\n${cleanContent}`.trim();
+
+            // Cập nhật trạng thái nút bấm (đồ họa)
+            document.querySelectorAll('.tthc-button').forEach(btn => {
+                if (btn.getAttribute('data-tthc-name') === tthcName) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+        }
+
+        /**
+         * Hàm Phân loại yêu cầu người dùng (dựa trên từ khóa)
+         * Trả về tên Prompt Chức năng (ví dụ: "Công văn", "Rà soát pháp lý")
+         */
+        function classifyUserQuery(query) {
+            const lowerQuery = query.toLowerCase();
+            if (lowerQuery.includes('công văn') || lowerQuery.includes('soạn văn bản đi')) return "Công văn";
+            if (lowerQuery.includes('tờ trình') || lowerQuery.includes('lập đề xuất')) return "Tờ trình";
+            if (lowerQuery.includes('báo cáo') || lowerQuery.includes('tổng hợp số liệu')) return "Báo cáo";
+            if (lowerQuery.includes('thư mời') || lowerQuery.includes('họp')) return "Thư mời";
+            if (lowerQuery.includes('biên bản') || lowerQuery.includes('làm việc') || lowerQuery.includes('hòa giải')) return "Biên bản";
+            if (lowerQuery.includes('rà soát') || lowerQuery.includes('kiểm tra pháp lý') || lowerQuery.includes('hiệu lực')) return "Rà soát pháp lý";
+            
+            // Mặc định nếu không rõ, sử dụng Tờ trình (mẫu chung nhất cho đề xuất)
+            return "Tờ trình"; 
+        }
+
+        /**
+         * Hàm Phân loại yêu cầu người dùng và Sinh Prompt Tối Ưu
+         */
+        async function generateOptimizedPrompt() {
+            const inputElement = document.getElementById('user-query-input');
+            const yeuCauGoc = inputElement.value.trim();
+            const resultContainer = document.getElementById('generated-prompt-output');
+            const button = document.getElementById('execute-button');
+            const buttonText = document.getElementById('button-text');
+            const spinner = document.getElementById('loading-spinner');
+
+            if (!yeuCauGoc) {
+                resultContainer.innerHTML = '<p class="text-center text-red-600 italic">Vui lòng nhập yêu cầu công việc cụ thể vào khung!</p>';
+                return;
+            }
+
+            // Tắt nút và hiển thị loading
+            button.disabled = true;
+            buttonText.textContent = 'ĐANG XỬ LÝ DỮ LIỆU...';
+            spinner.classList.remove('hidden');
+
+            // --- 1. PHÂN TÍCH VÀ XÂY DỰNG PROMPT ---
+            
+            // BẮT BUỘC: Gọi hàm phân loại để chọn đúng mẫu Prompt Chức năng
+            const promptType = classifyUserQuery(yeuCauGoc);
+            const generatedPrompt = functionalPrompts[promptType](yeuCauGoc);
+
+            // --- 2. HIỂN THỊ KẾT QUẢ ---
+            
+            const formattedPrompt = formatPromptForDisplay(generatedPrompt);
+            
+            resultContainer.innerHTML = formattedPrompt;
+            document.getElementById('selected-tthc-name').textContent = `KẾT QUẢ TỰ ĐỘNG SINH (${promptType.toUpperCase()})`;
+
+            // Khôi phục nút
+            button.disabled = false;
+            buttonText.textContent = 'XÂY DỰNG CÂU LỆNH';
+            spinner.classList.add('hidden');
+        }
+
+        /**
+         * Định dạng Prompt đầu ra để hiển thị màu sắc và xuống dòng trong HTML
+         */
+        function formatPromptForDisplay(promptText) {
+            // Đảm bảo ký tự xuống dòng \n được thay bằng <br> để xuống dòng trên web
+            let htmlContent = promptText.replace(/\n/g, '<br>');
+
+            // Tô màu các thẻ RISEN (Đã dịch sang tiếng Việt)
+            const tags = ['#(VAI TRÒ)', '#(YÊU CẦU)', '#(CÁC BƯỚC)', '#(MỤC TIÊU CUỐI CÙNG)', '#(GIỚI HẠN & RÀNG BUỘC)'];
+            tags.forEach(tag => {
+                const regex = new RegExp(tag.replace('(', '\\(').replace(')', '\\)'), 'g');
+                // Sử dụng màu xanh Blue cho tag RISEN
+                htmlContent = htmlContent.replace(regex, `<span class="text-blue-600 font-bold">${tag}</span>`); 
+            });
+
+            // Tô màu các vị trí cần điền dữ liệu (ví dụ: [Tên TTHC], [Mô tả...])
+            htmlContent = htmlContent.replace(/\[(.*?)\]/g, (match, p1) => 
+                `<span class="text-red-500 font-bold">[${p1}]</span>`
+            );
+            
+            // Tô màu các quy tắc pháp lý quan trọng
+            htmlContent = htmlContent.replace(/Nghị định 30\/2020\/NĐ-CP/g, `<span class="text-green-600 font-bold">Nghị định 30/2020/NĐ-CP</span>`);
+            htmlContent = htmlContent.replace(/Luật Đất đai 2024/g, `<span class="text-green-600 font-bold">Luật Đất đai 2024</span>`);
+
+            return htmlContent;
+        }
+
+        // ----------------------------------------------------------------------
+        // KHỞI TẠO
+        // ----------------------------------------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTthcList();
+            document.getElementById('execute-button').addEventListener('click', generateOptimizedPrompt);
+        });
+    </script>
+</body>
+</html>
